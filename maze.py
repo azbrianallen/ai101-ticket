@@ -1,8 +1,9 @@
+# \projects\ai101\ai101-ticket-triage\maze.py
+
 """Load the AI101 search maze."""
 from pathlib import Path
 
 MAZE_FILE = Path(__file__).resolve().parent / "data" / "maze.txt"
-
 
 def load_maze(path=MAZE_FILE):
     """Return (grid, start, goal).
@@ -19,7 +20,6 @@ def load_maze(path=MAZE_FILE):
             elif cell == "G":
                 goal = (r, c)
     return grid, start, goal
-
 
 if __name__ == "__main__":
     grid, start, goal = load_maze()

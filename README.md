@@ -1,3 +1,5 @@
+# \projects\ai101\ai101-ticket-triage\README.md
+
 # ai101-ticket-triage
 
 Practice data for **AI101 Introduction to AI Concepts & Math Foundations**.
