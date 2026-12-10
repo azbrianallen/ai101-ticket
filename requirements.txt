@@ -1,0 +1,5 @@
+# \projects\ai101\ai101-ticket-triage\requirements.txt
+# This file lists all the dependencies required for the AI101 Ticket Triage project.
+
+numpy
+
