@@ -68,3 +68,32 @@ Mobile tickets are **less than half as long** as web tickets (5.00 vs. 11.28 wor
 ## 6. Summary
 
 Overall, the keyword router suffers from both high error (53.33%) and a large mobile–web gap (20.52 percentage points) because fixed rules tuned to web-style language break down on short, cryptic mobile text. The Bayes classifier delivers much lower overall error (21.67%) and a much smaller channel gap (3.30 percentage points) by combining probabilistic evidence from all words alongside category priors; shorter mobile tickets still hurt performance, but far less. Both explanations are grounded in measured ticket-length differences and paired with concrete, non-invasive tests that can be run without changing either frozen system.
+
+## 7. Bias risk and mitigation 
+
+Bias Risk
+
+Both routers fail more often on mobile tickets than on web tickets: the keyword router misses 66.67% on mobile versus 46.15% on web. The Bayes classifier narrows that gap to 23.81% versus 20.51%.
+
+Because mobile tickets are less than half as long (mean 5.00 vs. 11.28 words), customers who rely on phones, type quickly on the go, or use shorthand experience slower support and more misrouted requests. Also, support agents take on extra rework by manually re-tagging those bounced tickets.
+
+Bias Mitigation + Test
+
+As a proposed future mitigation (documented for the next version without modifying the current frozen routers), the team could keep the Bayes classifier as the primary routing engine and add a safety net for short or low-confidence mobile messages.
+
+Maybe routing brief tickets straight to a quick human triage queue or prompting the user with one clarifying question in the app.
+
+To evaluate whether that change helps without leaking into or reusing this held-out test set, run the same channel audit on a fresh, dedicated post-change evaluation set (or a separate validation split collected after deployment). Then compare mobile vs. web wrong-ticket counts and the percentage-point error gap against our current baseline (23.81% on mobile, 20.51% on web, 3.30-point gap). 
+
+## 8. Privacy risk and mitigation 
+
+Privacy Risk
+
+Because customers paste raw contact details like email addresses and phone numbers or account numbers directly into support tickets, training the routers that text can leak personally identifiable information is advised.
+
+Mitigation + Test
+
+Before ticket text is stored, indexed, or passed into the router pipeline, add a lightweight redaction filter that automatically replaces @ email strings with [EMAIL] and long digit runs (7+ digits) with [NUMBER], while reminding users not to paste sensitive IDs in the ticket form.
+
+To verify that the mitigation works, re-run the privacy scan in audit.py on the processed tickets and confirm that both @-match and digit-run counts drop to 0 flagged tickets without hurting the Bayes classifier's error rate. 
+

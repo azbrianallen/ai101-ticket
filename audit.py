@@ -5,6 +5,57 @@ from tickets import load_tickets
 import router
 import bayes
 
+def print_privacy_scan(tickets: list[dict]) -> None:
+    """Count tickets containing potential email (@) strings by channel without printing them."""
+    stats = {
+        "web": {"flagged_tickets": 0, "total_hits": 0, "total_tickets": 0},
+        "mobile": {"flagged_tickets": 0, "total_hits": 0, "total_tickets": 0},
+    }
+
+    for ticket in tickets:
+        channel = ticket["channel"].strip().lower()
+        if channel not in stats:
+            stats[channel] = {"flagged_tickets": 0, "total_hits": 0, "total_tickets": 0}
+
+        # Strip common surrounding punctuation, then check for non-empty text on both sides of '@'
+        hits = 0
+        for token in ticket["text"].split():
+            cleaned = token.strip(".,;:!?()[]<>\"'")
+            if "@" in cleaned:
+                local, _, domain = cleaned.partition("@")
+                if local and domain:
+                    hits += 1
+
+        stats[channel]["total_tickets"] += 1
+        stats[channel]["total_hits"] += hits
+        if hits > 0:
+            stats[channel]["flagged_tickets"] += 1
+
+    print("Privacy scan: potential email (@) strings (test tickets)")
+    all_flagged = 0
+    all_hits = 0
+    all_total = 0
+
+    for channel in ("web", "mobile"):
+        s = stats.get(channel, {"flagged_tickets": 0, "total_hits": 0, "total_tickets": 0})
+        flagged = s["flagged_tickets"]
+        total = s["total_tickets"]
+        rate = (flagged / total * 100) if total > 0 else 0.0
+
+        print(
+            f"- {channel.title()}: {flagged} of {total} tickets flagged "
+            f"({rate:.2f}%) | {s['total_hits']} total @-matches"
+        )
+        all_flagged += flagged
+        all_hits += s["total_hits"]
+        all_total += total
+
+    overall_rate = (all_flagged / all_total * 100) if all_total > 0 else 0.0
+    print(
+        f"- Overall: {all_flagged} of {all_total} tickets flagged "
+        f"({overall_rate:.2f}%) | {all_hits} total @-matches"
+    )
+
 def get_rule_prediction(text: str) -> str:
     """Call router.py's prediction function and return just the category label."""
     result = router.route(text)
@@ -120,3 +171,7 @@ if __name__ == "__main__":
     print()
 
     print_word_count_stats(test_tickets)
+
+    print()
+
+    print_privacy_scan(test_tickets)
