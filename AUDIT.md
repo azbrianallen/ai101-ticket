@@ -97,3 +97,21 @@ Before ticket text is stored, indexed, or passed into the router pipeline, add a
 
 To verify that the mitigation works, re-run the privacy scan in audit.py on the processed tickets and confirm that both @-match and digit-run counts drop to 0 flagged tickets without hurting the Bayes classifier's error rate. 
 
+## 9. Worker Safeguards & Operational Monitoring
+
+### Workforce Shift
+When automated routing is deployed, **routine first-pass sorting** (reading clear, straightforward tickets to assign `Billing`, `Account`, or `Technical`) is largely replaced by the router. Support workers shift toward **exception handling and triage review**—catching misrouted tickets, resolving customer appeals, and re-tagging ambiguous or short mobile messages.
+
+### Proposed Safeguard (Future Version)
+Without modifying the current frozen routers, a future deployment should include a mandatory human-review rule and capped queue rotation:
+- **Escalation triggers:** Any ticket that is short/abbreviated (e.g., `≤ 5` words on mobile), contains conflicting keywords (such as `"invoice"` alongside `"crash"`), or receives a low-confidence score routes automatically to a human triage queue with a **30-minute SLA** for first review.
+- **Workload rotation:** Support agents rotate off the exception queue every **2 hours** so no worker spends an entire shift handling only misrouted or high-friction tickets.
+
+### Operational Monitoring Check
+On a **fresh post-deployment evaluation period** (separate from this held-out test set), track:
+- **% of misrouted tickets caught and re-routed by human review within 30 minutes**
+- **Average review time per exception ticket**
+- **Exceptions handled per agent per hour**
+
+These checks verify that customer wait times stay bounded while agent workload remains sustainable.
+
